@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEMEATH · echo substats grading</title>
+  <style>
+    /* AEMEATH (Aesir) theme — Wuthering Waves
+       cosmic purple, deep teal, glowing cyan/gold accents */
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 10% 20%, #140b1f, #020617);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .card {
+      max-width: 880px;
+      width: 100%;
+      background: rgba(8, 12, 25, 0.85);
+      backdrop-filter: blur(12px);
+      border: 2px solid #3d2a5f;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 50px -10px #000000cc, 0 0 0 1px #6d4f9e inset, 0 0 20px #482e7a;
+      padding: 2rem 2rem 2rem;
+      color: #eae2fd;
+    }
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin: 0 0 0.25rem 0;
+      background: linear-gradient(135deg, #b7a5ff, #6de0e6, #c89eff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      text-transform: uppercase;
+      border-bottom: 2px solid #4c2f79;
+      padding-bottom: 0.65rem;
+      text-shadow: 0 0 10px #6236ff40;
+    }
+    .sub {
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      color: #8f9cd3;
+      margin-bottom: 1.8rem;
+      font-size: 1rem;
+      word-spacing: 6px;
+    }
+    /* NO more top warning box — removed as requested */
+    .grade-scale, .max-target, .flat-note {
+      background: #141027;
+      border-left: 6px solid #4a80e5;
+      border-radius: 1.2rem;
+      padding: 0.9rem 1.5rem;
+      margin: 1.5rem 0;
+      box-shadow: 0 0 0 1px #6240a0, inset 0 2px 8px #03000c;
+    }
+    .grade-scale pre, .max-target pre, .flat-note pre {
+      margin: 0;
+      font-family: 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      color: #dbd0ff;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      line-height: 1.6;
+    }
+    .flat-note {
+      border-left-color: #bb92ff;
+      background: #1d1535;
+    }
+    .input-area {
+      background: #0f0b23;
+      border-radius: 1.8rem;
+      padding: 1.8rem 1.8rem 1.2rem 1.8rem;
+      margin: 2rem 0 1.5rem;
+      border: 1px solid #6143a3;
+      box-shadow: inset 0 0 20px #1f1040, 0 8px 0 #1e1238;
+    }
+    .input-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem 1.8rem;
+      justify-content: space-between;
+    }
+    .input-field {
+      flex: 1 1 calc(50% - 1rem);
+      min-width: 200px;
+    }
+    .input-field label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #afc3ff;
+      margin-bottom: 0.4rem;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 3px #00000070;
+    }
+    .input-field label span {
+      color: #b2f0ff;
+      font-size: 1.3rem;
+      filter: drop-shadow(0 0 5px #2aa0c0);
+    }
+    .input-field input {
+      width: 100%;
+      background: #030111;
+      border: 2px solid #473b80;
+      border-radius: 3rem;
+      padding: 0.85rem 1.3rem;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #f0eaff;
+      outline: none;
+      transition: 0.15s;
+      box-shadow: inset 0 4px 10px #000000, 0 0 10px #4e2c9e;
+    }
+    .input-field input:focus {
+      border-color: #a475f0;
+      background: #09041a;
+      box-shadow: inset 0 4px 12px #000, 0 0 18px #9068d0;
+    }
+    .input-field input::placeholder {
+      color: #5c4b8b;
+      font-weight: 400;
+      font-size: 0.95rem;
+    }
+    .stat-total-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      background: #1e173b;
+      border-radius: 4rem;
+      padding: 1.2rem 2rem;
+      margin: 1.8rem 0 0.8rem;
+      border: 1px solid #8066cf;
+      box-shadow: 0 0 15px #523ca0;
+    }
+    .total-label {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #cdd2ff;
+      letter-spacing: 1px;
+    }
+    .total-value {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffcf8a, #ff7bff, #8ad0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      filter: drop-shadow(0 0 10px #bd7aff);
+    }
+    .max-ref {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.8rem;
+      background: #18123b;
+      border-radius: 2.5rem;
+      padding: 0.9rem 1.8rem;
+      font-size: 1.1rem;
+      border: 1px solid #8f6ee8;
+      margin: 1rem 0 1.8rem;
+      box-shadow: 0 0 12px #401e70;
+    }
+    .max-ref-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .max-ref-item .stat-name {
+      color: #baceff;
+    }
+    .max-ref-item .stat-number {
+      font-weight: 700;
+      color: #fde3a3;
+      background: #251e47;
+      padding: 0.25rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #bf9aff;
+      box-shadow: inset 0 1px 5px #00000099;
+    }
+    .grade-block {
+      background: #120d2d;
+      border-radius: 2.5rem;
+      padding: 1.6rem 2rem;
+      margin: 2.2rem 0 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #9d77ee;
+      box-shadow: 0 0 30px #632acf, inset 0 0 15px #32225c;
+    }
+    .grade-label {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #d9c5ff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .grade-label span {
+      font-size: 2.5rem;
+    }
+    .final-grade {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffeaa6, #c394ff, #7eddf0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px #aa7eff;
+    }
+    .percent-badge {
+      background: #241d4b;
+      border-radius: 3rem;
+      padding: 0.5rem 1.8rem;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffe49f;
+      border: 2px solid #d69eff;
+      box-shadow: 0 0 15px #a050ff;
+    }
+    .action-row {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0 1.5rem;
+    }
+    button {
+      background: #342669;
+      border: none;
+      border-radius: 3rem;
+      padding: 1rem 2.5rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f0eaff;
+      cursor: pointer;
+      flex: 1 1 auto;
+      transition: 0.15s;
+      border: 1px solid #ac88ff;
+      box-shadow: 0 6px 0 #1d1240, 0 0 15px #7a4ecf;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    button:hover {
+      background: #4b3996;
+      border-color: #e1b9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #1d1240, 0 0 25px #b57cff;
+    }
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1d1240, 0 0 15px #a967ff;
+    }
+    /* credit line — aemeath vibe */
+    .credit-footer {
+      text-align: center;
+      margin-top: 1.8rem;
+      padding-top: 1rem;
+      border-top: 2px solid #634d9e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .credit-footer a {
+      color: #e4c2ff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.2rem;
+      background: #231c44;
+      padding: 0.4rem 1.5rem;
+      border-radius: 40px;
+      border: 1px solid #b284f0;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 10px #6330b0;
+    }
+    .credit-footer a:hover {
+      background: #3f2d77;
+      border-color: #efccff;
+      color: white;
+      transform: scale(1.02);
+      box-shadow: 0 0 20px #ab70ff;
+    }
+    .credit-footer span {
+      color: #b09de0;
+      font-size: 1rem;
+    }
+    .footer-note {
+      text-align: center;
+      color: #8b7bc3;
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .error-message {
+      color: #ffbfb7;
+      background: #33193c;
+      border-radius: 3rem;
+      padding: 0.6rem 1.8rem;
+      font-weight: 500;
+      border: 1px solid #d687d6;
+      box-shadow: 0 0 15px #b155b1;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <!-- TITLE: Echo substats (clean) -->
+  <h1>⚡ AEMEATH · ECHO SUBSTATS</h1>
+  <div class="sub">grading sheet · wuthering waves · aemeath theme</div>
+
+  <!-- scale display (exact) -->
+  <div class="grade-scale">
+    <pre>📈 THE GRADING SCALE
+SS: 98% – 100%   │ S: 95% – 97%   │ A: 90% – 94%
+B: 80% – 89%     │ C: 50% – 79%   │ Fail: Below 50%</pre>
+  </div>
+
+  <!-- max target & flat attack reminder + SINGLE WARNING (kept below) -->
+  <div class="max-target">
+    <pre>🎯 MAX STAT TARGET (exclude main stats)
+Energy Regen: 62%    │ Crit Damage: 100.5% │ Crit Rate: 52.5%
+Liberation Dmg: 58%  │ Attack %: 58%</pre>
+    <div style="color:#feb; font-size:0.9rem; margin-top:8px; border-top:1px dashed #7b5fb0; padding-top:8px;">
+      ⚠️ <strong>Never add 5★ main stats (crit / atk% / etc.) here.</strong> These max values are for substats only.
+    </div>
+  </div>
+
+  <div class="flat-note">
+    <pre>📝 FLAT ATTACK CONVERSION (approx)
+Flat 30 → 2.97%   │ Flat 40 → 3.95%   │ Flat 50 → 4.94%   │ Flat 60 → 5.93%</pre>
+  </div>
+
+  <!-- INPUT section -->
+  <div class="input-area">
+    <div style="font-size:1.4rem; margin-bottom:1.5rem; font-weight:500; color:#bfb0ff;">✏️ SUBSTAT SUMS (echoes only)</div>
+    <div class="input-grid">
+      <div class="input-field">
+        <label><span>⚔️</span> Attack %</label>
+        <input type="number" step="any" id="atk" placeholder="0.0" value="0">
+      </div>
+      <div class="input-field">
+        <label><span>🎯</span> Crit Rate %</label>
+        <input type="number" step="any" id="cr" placeholder="0.0" value="0">
+      </div>
+      <div class="input-field">
+        <label><span>💥</span> Crit Damage %</label>
+        <input type="number" step="any" id="cd" placeholder="0.0" value="0">
+      </div>
+      <div class="input-field">
+        <label><span>🌀</span> Liberation Dmg %</label>
+        <input type="number" step="any" id="lib" placeholder="0.0" value="0">
+      </div>
+      <div class="input-field">
+        <label><span>🔋</span> Energy Regen %</label>
+        <input type="number" step="any" id="er" placeholder="0.0" value="0">
+      </div>
+    </div>
+
+    <!-- YOUR TOTAL + MAX TOTAL always visible -->
+    <div class="stat-total-row">
+      <span class="total-label">YOUR TOTAL</span>
+      <span class="total-value" id="yourTotalDisplay">0.00</span>
+    </div>
+
+    <div class="max-ref">
+      <div class="max-ref-item"><span class="stat-name">⚡ max atk%</span><span class="stat-number">58</span></div>
+      <div class="max-ref-item"><span class="stat-name">⚡ max crit rate</span><span class="stat-number">52.5</span></div>
+      <div class="max-ref-item"><span class="stat-name">⚡ max cdmg</span><span class="stat-number">100.5</span></div>
+      <div class="max-ref-item"><span class="stat-name">⚡ max lib</span><span class="stat-number">58</span></div>
+      <div class="max-ref-item"><span class="stat-name">⚡ max er</span><span class="stat-number">62</span></div>
+      <div class="max-ref-item"><span class="stat-name" style="font-weight:700;">➡️ MAX TOTAL</span><span class="stat-number" style="background:#382970;">331</span></div>
+    </div>
+  </div>
+
+  <!-- PERCENT & GRADE result block -->
+  <div class="grade-block" id="gradeBlock">
+    <div class="grade-label"><span>🏆</span> FINAL GRADE</div>
+    <div class="final-grade" id="gradeOutput">—</div>
+    <div class="percent-badge" id="percentOutput">0.0%</div>
+  </div>
+
+  <!-- action buttons and possible error note -->
+  <div class="action-row">
+    <button id="calcBtn">📊 CALCULATE GRADE</button>
+    <button id="resetBtn">⟲ RESET</button>
+  </div>
+  <div id="errorMsg" style="text-align:center; margin-top:1rem;"></div>
+
+  <!-- footer reminder + CREDIT LINK as requested: X @shiraitoart983 -->
+  <div class="credit-footer">
+    <span>✨ creator</span>
+    <a href="https://x.com/shiraitoart983" target="_blank" rel="noopener noreferrer"> 
+      🐦 @shiraitoart983
+    </a>
+    <span>· aemeath grading</span>
+  </div>
+
+  <div class="footer-note">
+    (your total / 331) × 100 = % · SS ≥98% · S ≥95% · A ≥90% · B ≥80% · C ≥50%
+  </div>
+</div>
+
+<script>
+  (function() {
+    // constants
+    const MAX_TOTAL = 331;          // 58 + 52.5 + 100.5 + 58 + 62
+    const GRADE_BOUNDARIES = [
+      { min: 98, grade: 'SS' },
+      { min: 95, grade: 'S' },
+      { min: 90, grade: 'A' },
+      { min: 80, grade: 'B' },
+      { min: 50, grade: 'C' },
+      { min: 0, grade: 'Fail' }
+    ];
+
+    // DOM elements
+    const atkInp = document.getElementById('atk');
+    const crInp = document.getElementById('cr');
+    const cdInp = document.getElementById('cd');
+    const libInp = document.getElementById('lib');
+    const erInp = document.getElementById('er');
+    const yourTotalSpan = document.getElementById('yourTotalDisplay');
+    const gradeSpan = document.getElementById('gradeOutput');
+    const percentSpan = document.getElementById('percentOutput');
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const errorDiv = document.getElementById('errorMsg');
+
+    // helper: parse input to number (NaN -> 0)
+    function parseInput(value) {
+      let num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
+    }
+
+    // compute total from inputs
+    function computeTotal() {
+      let atk = parseInput(atkInp.value);
+      let cr = parseInput(crInp.value);
+      let cd = parseInput(cdInp.value);
+      let lib = parseInput(libInp.value);
+      let er = parseInput(erInp.value);
+      return atk + cr + cd + lib + er;
+    }
+
+    // update total display only (without grading)
+    function updateTotalDisplay() {
+      let total = computeTotal();
+      yourTotalSpan.innerText = total.toFixed(2);
+    }
+
+    // get grade text from percent (0–100)
+    function getGrade(percent) {
+      if (percent > 100) percent = 100;   // gracefully cap
+      for (let g of GRADE_BOUNDARIES) {
+        if (percent >= g.min) return g.grade;
+      }
+      return 'Fail'; // fallback
+    }
+
+    // main grading + UI update (with error check)
+    function performGrading() {
+      // remove old error
+      errorDiv.innerHTML = '';
+
+      let atk = parseInput(atkInp.value);
+      let cr = parseInput(crInp.value);
+      let cd = parseInput(cdInp.value);
+      let lib = parseInput(libInp.value);
+      let er = parseInput(erInp.value);
+
+      // compute total
+      let total = atk + cr + cd + lib + er;
+      yourTotalSpan.innerText = total.toFixed(2);
+
+      // percentage relative to 331
+      let percent = (total / MAX_TOTAL) * 100;
+      // cap at 100% for display, but keep raw for grade boundaries
+      let displayPercent = percent > 100 ? 100 : percent;
+      let rawPercent = percent;
+
+      // round to two decimals for display
+      let percentFormatted = displayPercent.toFixed(2) + '%';
+      percentSpan.innerText = percentFormatted;
+
+      // grade
+      let grade = getGrade(rawPercent);
+      gradeSpan.innerText = grade;
+
+      // small warning if total > 331
+      if (total > MAX_TOTAL + 0.01) { // allow tiny floating tolerance
+        errorDiv.innerHTML = '<span class="error-message">⚠️ total exceeds 331 (max possible) — grade based on capped 100%</span>';
+      } else if (total < 0) {
+        errorDiv.innerHTML = '<span class="error-message">❌ negative values? check inputs</span>';
+      }
+    }
+
+    // reset all inputs to 0 and update
+    function resetAll() {
+      atkInp.value = 0;
+      crInp.value = 0;
+      cdInp.value = 0;
+      libInp.value = 0;
+      erInp.value = 0;
+      errorDiv.innerHTML = '';
+      // update total and grade
+      let total = 0;
+      yourTotalSpan.innerText = '0.00';
+      percentSpan.innerText = '0.00%';
+      gradeSpan.innerText = '—';
+    }
+
+    // event listeners
+    calcBtn.addEventListener('click', function() {
+      performGrading();
+    });
+
+    resetBtn.addEventListener('click', function() {
+      resetAll();
+    });
+
+    // optional: real-time total update as user types (but not grade, to keep calm)
+    [atkInp, crInp, cdInp, libInp, erInp].forEach(inp => {
+      inp.addEventListener('input', function() {
+        let total = computeTotal();
+        yourTotalSpan.innerText = total.toFixed(2);
+        // we leave percent/grade as they were (no auto-grade)
+      });
+    });
+
+    // initial display
+    resetAll();  // sets totals, grade — etc
+  })();
+</script>
+</body>
+</html>
